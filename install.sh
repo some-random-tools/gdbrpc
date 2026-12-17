@@ -23,8 +23,16 @@ else
         echo "-- creating venv (.venv) --"
         $PYTHON -m venv .venv
     fi
-    echo "-- pip install -e . --"
-    .venv/bin/pip install -e .
+    # Skip the editable install when the console script already exists:
+    # this checkout is often shared (root-owned), and a user-side
+    # `pip install -e .` cannot rewrite another user's egg-info/venv
+    # (EPERM). Use --update as the venv-owning user to refresh.
+    if [ ! -e .venv/bin/gdbrpc ]; then
+        echo "-- pip install -e . --"
+        .venv/bin/pip install -e .
+    else
+        echo "-- venv already provisioned (skipping pip install; --update as the venv owner refreshes) --"
+    fi
 fi
 
 echo "-- gdbrpc install (config, shim, .gdbinit hook) --"
