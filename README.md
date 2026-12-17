@@ -18,13 +18,17 @@ See `DESIGN.md` for the full architecture and the decision log.
 make status            # sanity check
 ```
 
+`gdbrpc install` also seeds `~/.config/gdbrpc/plugins/` with the bundled
+plugins (heap/debugger/example views) — an existing file is never
+overwritten, so a customized plugin stays yours.
+
 Then start `gdb` — the server starts automatically and listens on
-`127.0.0.1:8944` (configurable in `~/.config/gdbrpc/.env`).
+`127.0.0.1:8944` (configurable in `~/.config/gdbrpc/.env`). Only one server
+can bind the port; restart gdb to pick up newly added plugins.
 
 ## Quick test
 
 ```sh
-cp plugins/example_plugin.py ~/.config/gdbrpc/plugins/
 .venv/bin/python tests/e2e.py
 ```
 
