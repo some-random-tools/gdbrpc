@@ -7,6 +7,7 @@ not import anything that imports gdb (queue.py / bootstrap.py etc.).
 import argparse
 import json
 import os
+import shutil
 import sys
 import sysconfig
 import time
@@ -215,6 +216,28 @@ def cmd_install(args):
         print(f"wrote {SHIM_FILE}")
     else:
         print(f"{SHIM_FILE} up to date")
+
+    # bundled plugins — seed the plugin dir with the plugins shipped in the
+    # repo (heap/debugger/deep-heap; WITHOUT this an installed instance
+    # discovers NOTHING and the dashboard connects but shows no views,
+    # while dev-mode run.sh works because it loads the repo plugins dir).
+    # Only copy MISSING files: an existing one belongs to the user.
+    bundled = Path(__file__).resolve().parents[2] / "plugins"
+    if bundled.is_dir():
+        plugin_dir = Path(os.path.expanduser(str(DEFAULT_PLUGIN_DIR)))
+        seeded = []
+        for src in sorted(bundled.glob("*.py")):
+            if src.name == "example_plugin.py":
+                continue
+            dst = plugin_dir / src.name
+            if dst.exists():
+                continue
+            shutil.copyfile(src, dst)
+            seeded.append(src.name)
+        if seeded:
+            print(f"seeded bundled plugins: {', '.join(seeded)}")
+        else:
+            print("plugin dir up to date")
 
     # .gdbinit — append the source line only if not present (idempotent)
     gdbinit = Path("~/.gdbinit").expanduser()
