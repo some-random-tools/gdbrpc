@@ -227,8 +227,6 @@ def cmd_install(args):
         plugin_dir = Path(os.path.expanduser(str(DEFAULT_PLUGIN_DIR)))
         seeded = []
         for src in sorted(bundled.glob("*.py")):
-            if src.name == "example_plugin.py":
-                continue
             dst = plugin_dir / src.name
             if dst.exists():
                 continue
